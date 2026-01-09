@@ -1,0 +1,26 @@
+services:
+  qrp-backend:
+    build: ./qrp_backend
+    container_name: qrp-backend
+    ports:
+      - "8012:8012"
+    environment:
+      - QRP_DB_PATH=/data/qrp_data.sqlite
+      - QRP_ALLOWED_ORIGINS=http://localhost:3012
+    volumes:
+      - qrp_data:/data
+    restart: unless-stopped
+
+  qrp-frontend:
+    build: ./qrp_frontend
+    container_name: qrp-frontend
+    ports:
+      - "3012:3012"
+    environment:
+      - QRP_API_BASE=http://localhost:8012
+    depends_on:
+      - qrp-backend
+    restart: unless-stopped
+
+volumes:
+  qrp_data:
